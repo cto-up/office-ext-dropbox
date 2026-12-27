@@ -1,0 +1,103 @@
+{
+  "$schema": "./node_modules/office-ext/schema/extension.json",
+  "id": "com.ctoup.dropbox",
+  "prefix": "ctoup_dropbox",
+  "version": "1.0.0",
+  "name": {
+    "en": "Dropbox links",
+    "fr": "Liens Dropbox"
+  },
+  "description": {
+    "en": "Links to Dropbox files show their name and date.",
+    "fr": "Les liens vers les fichiers Dropbox montrent leur nom et leur date."
+  },
+  "author": "CTO UP",
+  "icon": "link",
+  "gets": [
+    {
+      "en": "A Dropbox link in a card, a page or a message says what it leads to",
+      "fr": "Un lien Dropbox dans une carte, une page ou un message dit où il mène"
+    },
+    {
+      "en": "The search finds files by name and by what they say",
+      "fr": "La recherche trouve les fichiers par leur nom et leur contenu"
+    },
+    {
+      "en": "Each person sees only what they may see there",
+      "fr": "Chaque personne ne voit que ce qu'elle a le droit d'y voir"
+    }
+  ],
+  "category": "connect",
+  "keepsAboutPeople": {
+    "en": "Nothing. Office asks Dropbox, and the maker of this extension receives nothing.",
+    "fr": "Rien. Office interroge Dropbox, et la personne qui a fait cette extension ne reçoit rien."
+  },
+  "pictures": [
+    {
+      "file": "pictures/dropbox-links.png",
+      "alt": {
+        "en": "A Dropbox link in a chat, with its title and its state",
+        "fr": "Un lien Dropbox dans une discussion, avec son titre et son état"
+      }
+    }
+  ],
+  "source": "https://github.com/cto-up/office-ext-dropbox",
+  "provides": {
+    "links": [
+      {
+        "takesOver": "dropbox_files",
+        "tool": "Dropbox",
+        "kinds": [
+          {
+            "takesOver": "dropbox.file",
+            "name": {
+              "en": "Files",
+              "fr": "Fichiers"
+            },
+            "links": [
+              "https://www.dropbox.com/scl/fi/{id}/{name}",
+              "https://www.dropbox.com/s/{id}/{name}"
+            ],
+            "read": {
+              "path": "/sharing/get_shared_link_metadata",
+              "body": {
+                "url": "{link}"
+              },
+              "reads": true,
+              "map": {
+                "id": "$.id",
+                "title": "$.name",
+                "updated": "$.server_modified",
+                "url": "$.url"
+              }
+            },
+            "fields": [
+              {
+                "label": {
+                  "en": "Size",
+                  "fr": "Taille"
+                },
+                "path": "$.size",
+                "type": "number"
+              }
+            ],
+            "search": {
+              "path": "/files/search_v2",
+              "body": {
+                "query": "{q}"
+              },
+              "reads": true,
+              "items": "$.matches",
+              "map": {
+                "id": "$.metadata.metadata.id",
+                "title": "$.metadata.metadata.name",
+                "updated": "$.metadata.metadata.server_modified",
+                "url": "https://www.dropbox.com/home{$.metadata.metadata.path_display}"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
